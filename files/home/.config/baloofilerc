@@ -1,0 +1,9 @@
+[Basic Settings]
+Indexing-Enabled=false
+
+[Directories]
+exclude folders[$e]=
+
+[General]
+dbVersion=2
+exclude filters=.*/,node_modules/*,.git/*,__pycache__/*,CMakeFiles/*,core-dumps/*,lost+found/*

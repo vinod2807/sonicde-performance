@@ -1,0 +1,11 @@
+[Unit]
+Description=Run crash-debug snapshot every minute
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Unit=crash-debug-snapshot.service
+
+[Install]
+WantedBy=timers.target

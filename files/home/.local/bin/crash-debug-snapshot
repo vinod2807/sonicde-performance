@@ -1,0 +1,57 @@
+#!/bin/sh
+# Lightweight crash/freeze snapshot for the Intel i5 650 box.
+#
+# Writes (by default under ~/.var/log):
+#   crash-debug-last.dmesg
+#   crash-debug-errors.log
+#   crash-debug-previous.dmesg
+#   crash-debug-previous-errors.log
+#
+# Override the destination with CRASH_DEBUG_DIR (e.g. /var/log when run as root).
+set -u
+
+DIR="${CRASH_DEBUG_DIR:-$HOME/.var/log}"
+mkdir -p "$DIR" || exit 1
+
+BOOT_ID="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || echo unknown)"
+STATE="$DIR/.crash-debug-boot-id"
+
+# On a new boot, preserve the last boot's snapshot before overwriting it.
+if [ -f "$STATE" ] && [ "$(cat "$STATE" 2>/dev/null)" != "$BOOT_ID" ]; then
+    [ -f "$DIR/crash-debug-last.dmesg" ] && mv -f "$DIR/crash-debug-last.dmesg" "$DIR/crash-debug-previous.dmesg"
+    [ -f "$DIR/crash-debug-errors.log" ] && mv -f "$DIR/crash-debug-errors.log" "$DIR/crash-debug-previous-errors.log"
+fi
+printf '%s\n' "$BOOT_ID" > "$STATE"
+
+param() {
+    cat "/sys/module/$1/parameters/$2" 2>/dev/null || echo "n/a"
+}
+
+# Single kernel-log read, then derive both files from it.
+RAW="$DIR/.crash-debug-raw.tmp"
+journalctl -k -b --no-pager 2>/dev/null > "$RAW" || true
+
+TMP="$DIR/.crash-debug-last.tmp"
+{
+    echo "# crash-debug snapshot"
+    echo "# time: $(date -Is)"
+    echo "# boot_id: $BOOT_ID"
+    echo "# kernel: $(uname -r)"
+    echo "# cmdline: $(cat /proc/cmdline)"
+    echo "# intel_idle.max_cstate=$(param intel_idle max_cstate)"
+    echo "# snd_hda_intel.power_save=$(param snd_hda_intel power_save)"
+    echo "# snd_hda_intel.power_save_controller=$(param snd_hda_intel power_save_controller)"
+    echo "# idle_states: $(cat /sys/devices/system/cpu/cpu0/cpuidle/state*/name 2>/dev/null | tr '\n' ' ')"
+    echo "#"
+    cat "$RAW" 2>/dev/null || true
+} > "$TMP"
+mv -f "$TMP" "$DIR/crash-debug-last.dmesg"
+
+TMP_E="$DIR/.crash-debug-errors.tmp"
+{
+    echo "# crash-debug error snapshot $(date -Is) boot $BOOT_ID"
+    grep -Ei 'mce|machine check|hardware error|watchdog|thermal|throttl|drm|gpu|i915|amdgpu|nouveau|ata[0-9]|nvme|snd_hda|hda|audio|oom|out of memory|call trace|kernel panic|BUG:|segfault' "$RAW" 2>/dev/null || true
+} > "$TMP_E"
+mv -f "$TMP_E" "$DIR/crash-debug-errors.log"
+
+rm -f "$RAW"

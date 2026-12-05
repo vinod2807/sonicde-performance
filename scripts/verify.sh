@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Read-only verification for the Arch SonicDE tweaks documented in this repo.
+set -uo pipefail
+
+section() { printf '\n== %s ==\n' "$*"; }
+
+section "Kernel cmdline"
+cat /proc/cmdline
+
+section "Crash-fix parameters"
+for p in \
+  /sys/module/intel_idle/parameters/max_cstate \
+  /sys/module/snd_hda_intel/parameters/power_save \
+  /sys/module/snd_hda_intel/parameters/power_save_controller
+do
+  [ -r "$p" ] && printf '%-60s %s\n' "$p" "$(cat "$p")"
+done
+printf 'cpuidle states: '
+cat /sys/devices/system/cpu/cpu0/cpuidle/state*/name 2>/dev/null | tr '\n' ' '
+echo
+
+section "sysctl"
+sysctl vm.swappiness vm.vfs_cache_pressure 2>&1
+
+section "KWin compositing"
+if command -v qdbus6 >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+  printf 'active: '; qdbus6 org.kde.KWin /Compositor active 2>&1 || true
+  printf 'type:   '; qdbus6 org.kde.KWin /Compositor compositingType 2>&1 || true
+fi
+
+section "User units"
+for u in kde-baloo.service 'app-geoclue\x2ddemo\x2dagent@autostart.service' obex.service; do
+  printf '%-52s enabled=%-9s active=%s\n' "$u" \
+    "$(systemctl --user is-enabled "$u" 2>&1)" \
+    "$(systemctl --user is-active "$u" 2>&1)"
+done
+
+section "System services"
+for u in \
+  systemd-networkd.service systemd-networkd.socket \
+  systemd-networkd-wait-online.service \
+  systemd-networkd-varlink.socket \
+  systemd-networkd-resolve-hook.socket \
+  systemd-networkd-varlink-metrics.socket \
+  NetworkManager-wait-online.service \
+  systemd-homed.service systemd-homed-activate.service \
+  bluetooth.service ModemManager.service
+do
+  printf '%-52s enabled=%-9s active=%s\n' "$u" \
+    "$(systemctl is-enabled "$u" 2>&1)" \
+    "$(systemctl is-active "$u" 2>&1)"
+done
+
+section "Essentials still running"
+for u in NetworkManager.service systemd-resolved.service cups.service ecbd.service avahi-daemon.service sshd.service soniclogin.service; do
+  printf '%-32s enabled=%-9s active=%s\n' "$u" \
+    "$(systemctl is-enabled "$u" 2>&1)" \
+    "$(systemctl is-active "$u" 2>&1)"
+done
+
+section "Failed units"
+systemctl --failed --no-pager 2>&1
+
+section "Network"
+command -v nmcli >/dev/null 2>&1 && nmcli -t -f DEVICE,STATE,CONNECTION device 2>&1
+getent hosts archlinux.org | head -1
+
+section "Baloo config"
+grep -E 'Indexing-Enabled|exclude filters' "$HOME/.config/baloofilerc" 2>&1 || true

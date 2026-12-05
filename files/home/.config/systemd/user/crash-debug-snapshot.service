@@ -1,0 +1,8 @@
+[Unit]
+Description=Snapshot crash-debug information (kernel log + C-state/audio params)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/crash-debug-snapshot
+Nice=10
+IOSchedulingClass=idle
