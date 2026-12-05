@@ -58,6 +58,21 @@ for u in NetworkManager.service systemd-resolved.service cups.service ecbd.servi
     "$(systemctl is-active "$u" 2>&1)"
 done
 
+section "Secret Service (ZapFast keyring)"
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+  busctl --user list 2>/dev/null | grep 'org.freedesktop.secrets' || true
+  printf 'login collection Locked: '
+  busctl --user get-property org.freedesktop.secrets \
+    /org/freedesktop/secrets/collection/login \
+    org.freedesktop.Secret.Collection Locked 2>&1 | head -1 || true
+fi
+printf 'ksecretd dbus activation disabled: '
+[ -e /usr/share/dbus-1/services/org.kde.secretservicecompat.service.disabled-gnome-keyring ] && echo yes || echo no
+printf 'ksecretd autostart masked:     '
+[ -f "$HOME/.config/autostart/org.kde.ksecretd.desktop" ] && echo yes || echo no
+printf 'gnome-keyring socket:          '
+systemctl --user is-enabled gnome-keyring-daemon.socket 2>&1 || true
+
 section "Failed units"
 systemctl --failed --no-pager 2>&1
 

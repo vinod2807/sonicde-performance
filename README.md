@@ -36,6 +36,7 @@ Bluetooth/WWAN power saving).
 | 6 | User units | Geoclue demo agent and OBEX masked | Removes unused session services |
 | 7 | System services | networkd, wait-online, homed, Bluetooth disabled | Faster boot; fewer daemons |
 | 8 | KDE modules | Browser-integration reminder off; ModemManager masked | Removes a nag and an unused daemon |
+| 9 | Secret Service | GNOME Keyring replaces `ksecretd` as `org.freedesktop.secrets` provider; login keyring created | ZapFast archive key saves/unlocks under autologin |
 
 Detailed pages:
 
@@ -46,6 +47,7 @@ Detailed pages:
 - [System services](docs/05-system-services.md)
 - [Reference: AlmaLinux and Kubuntu tweaks](docs/06-reference-other-distros.md)
 - [Verification and rollback](docs/07-verification-rollback.md)
+- [ZapFast keyring fix under autologin](docs/08-zapfast-keyring-autologin.md)
 
 ## Current verified state
 
@@ -85,7 +87,8 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 04-baloo-qt-kded.md
 │   ├── 05-system-services.md
 │   ├── 06-reference-other-distros.md
-│   └── 07-verification-rollback.md
+│   ├── 07-verification-rollback.md
+│   └── 08-zapfast-keyring-autologin.md
 ├── files/
 │   ├── etc/default/grub.snippet
 │   ├── etc/sysctl.d/99-sonicde-performance.conf
@@ -105,6 +108,11 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 - **Bluetooth and WWAN support are off.** Neither device exists on this machine.
 - **`network-online.target` starts earlier.** Services that require a working
   network at start must handle retries themselves.
+- **Secret Service provider changed.** GNOME Keyring now provides
+  `org.freedesktop.secrets` instead of KDE's `ksecretd` (disabled). With a
+  non-blank keyring password, autologin (`pam_permit`) cannot unlock it at
+  boot, so the first secret-using app per session prompts once to unlock.
+  See [docs/08-zapfast-keyring-autologin.md](docs/08-zapfast-keyring-autologin.md).
 
 ## What was intentionally not changed
 

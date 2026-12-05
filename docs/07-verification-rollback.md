@@ -68,6 +68,23 @@ systemctl is-enabled \
 
 Expected: `disabled` for all except `ModemManager.service` (`masked`).
 
+### Secret Service / ZapFast keyring
+
+```bash
+busctl --user list | grep org.freedesktop.secrets
+busctl --user get-property org.freedesktop.secrets \
+  /org/freedesktop/secrets/collection/login \
+  org.freedesktop.Secret.Collection Locked
+ls /usr/share/dbus-1/services/org.kde.secretservicecompat.service.disabled-gnome-keyring
+grep -c "could not unlock the message archive" ~/.local/state/zapfast/zapfast.log
+```
+
+Expected: name owned by `gnome-keyring-d` (or activatable); `Locked` is
+`b false` while unlocked (may be `b true` right after an autologin boot,
+before the once-per-session unlock prompt); the `.disabled-gnome-keyring`
+file exists; archive-error count is `0` after a successful ZapFast start.
+See [08-zapfast-keyring-autologin.md](08-zapfast-keyring-autologin.md).
+
 ### Networking, DNS, and failures
 
 ```bash
@@ -164,6 +181,20 @@ kwriteconfig6 --file kded5rc --group Module-browserintegrationreminder --key aut
 qdbus6 org.kde.kded6 /kded \
   org.kde.kded6.setModuleAutoloading browserintegrationreminder true
 ```
+
+### Secret Service provider (ZapFast fix)
+
+```bash
+sudo mv /usr/share/dbus-1/services/org.kde.secretservicecompat.service.disabled-gnome-keyring \
+        /usr/share/dbus-1/services/org.kde.secretservicecompat.service
+rm ~/.config/autostart/org.kde.ksecretd.desktop \
+   ~/.config/autostart/gnome-keyring-secrets.desktop
+# Optional: sudo pacman -R gnome-keyring
+```
+
+Log out/in so `ksecretd` autostarts again. Secrets saved only in the GNOME
+login keyring do not migrate to KWallet automatically. Full details:
+[08-zapfast-keyring-autologin.md](08-zapfast-keyring-autologin.md).
 
 ## Full config restore
 
