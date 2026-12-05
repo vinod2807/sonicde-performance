@@ -38,6 +38,7 @@ Bluetooth/WWAN power saving).
 | 8 | KDE modules | Browser-integration reminder off; ModemManager masked | Removes a nag and an unused daemon |
 | 9 | Secret Service | GNOME Keyring replaces `ksecretd` as `org.freedesktop.secrets` provider; login keyring created | ZapFast archive key saves/unlocks under autologin |
 | 10 | Fonts | Microsoft Office fonts installed per-user (private source, not in this repo); Noto Indic + color emoji packages; per-user fontconfig fallback rules | Correct rendering for Office documents, Indic scripts, and emoji |
+| 11 | LocalSend | Software renderer enabled via the app's render-check fallback (`software_rendering` marker) | Fixes launch abort (libepoxy/GL context) on this GPU/session |
 
 Detailed pages:
 
@@ -50,6 +51,7 @@ Detailed pages:
 - [Verification and rollback](docs/07-verification-rollback.md)
 - [ZapFast keyring fix under autologin](docs/08-zapfast-keyring-autologin.md)
 - [Fonts: Office, Indic, and emoji](docs/09-fonts.md)
+- [LocalSend crash fix: software renderer fallback](docs/10-localsend-software-renderer.md)
 
 ## Current verified state
 
@@ -91,7 +93,8 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 06-reference-other-distros.md
 │   ├── 07-verification-rollback.md
 │   ├── 08-zapfast-keyring-autologin.md
-│   └── 09-fonts.md
+│   ├── 09-fonts.md
+│   └── 10-localsend-software-renderer.md
 ├── files/
 │   ├── etc/default/grub.snippet
 │   ├── etc/sysctl.d/99-sonicde-performance.conf
@@ -116,6 +119,10 @@ Run `scripts/verify.sh` to print the same checks on the live system.
   non-blank keyring password, autologin (`pam_permit`) cannot unlock it at
   boot, so the first secret-using app per session prompts once to unlock.
   See [docs/08-zapfast-keyring-autologin.md](docs/08-zapfast-keyring-autologin.md).
+- **LocalSend uses the software renderer.** Its GL path aborts on this
+  GPU/session, so the app's fallback is left enabled (higher CPU for its
+  window). See
+  [docs/10-localsend-software-renderer.md](docs/10-localsend-software-renderer.md).
 
 ## What was intentionally not changed
 

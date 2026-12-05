@@ -85,6 +85,20 @@ before the once-per-session unlock prompt); the `.disabled-gnome-keyring`
 file exists; archive-error count is `0` after a successful ZapFast start.
 See [08-zapfast-keyring-autologin.md](08-zapfast-keyring-autologin.md).
 
+### LocalSend renderer
+
+```bash
+pacman -Q localsend
+ls ~/.local/share/org.localsend.localsend_app/software_rendering
+coredumpctl list | grep localsend_app
+pgrep -a localsend
+```
+
+Expected: `localsend 1.19.0-1` (or newer); the `software_rendering` marker
+exists; the only LocalSend core dump is the original pre-fallback crash
+(none newer). See
+[10-localsend-software-renderer.md](10-localsend-software-renderer.md).
+
 ### Networking, DNS, and failures
 
 ```bash
@@ -195,6 +209,17 @@ rm ~/.config/autostart/org.kde.ksecretd.desktop \
 Log out/in so `ksecretd` autostarts again. Secrets saved only in the GNOME
 login keyring do not migrate to KWallet automatically. Full details:
 [08-zapfast-keyring-autologin.md](08-zapfast-keyring-autologin.md).
+
+### LocalSend renderer
+
+```bash
+rm ~/.local/share/org.localsend.localsend_app/software_rendering
+# Also turn software rendering off in LocalSend's Settings if enabled there,
+# and unset FLUTTER_LINUX_RENDERER if set in your environment.
+```
+
+This restores the default GL renderer (which aborts on launch on this
+machine). Details: [10-localsend-software-renderer.md](10-localsend-software-renderer.md).
 
 ## Full config restore
 

@@ -95,3 +95,13 @@ if command -v fc-match >/dev/null 2>&1; then
   printf 'emoji U+1F600: %s\n' "$(fc-match 'sans-serif:charset=1F600' 2>&1)"
   printf 'fontconfig user config: %s\n' "$([ -f "$HOME/.config/fontconfig/fonts.conf" ] && echo yes || echo no)"
 fi
+
+section "LocalSend renderer"
+pacman -Q localsend 2>&1 || true
+printf 'software_rendering marker: '
+[ -f "$HOME/.local/share/org.localsend.localsend_app/software_rendering" ] && echo yes || echo no
+if command -v coredumpctl >/dev/null 2>&1; then
+  printf 'latest localsend coredump:\n'
+  coredumpctl list 2>/dev/null | grep localsend_app | tail -1 || echo '(none)'
+fi
+printf 'localsend running: %s\n' "$(pgrep -x localsend >/dev/null 2>&1 && echo yes || echo no)"
