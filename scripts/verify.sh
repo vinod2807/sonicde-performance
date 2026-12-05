@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only verification for the Arch SonicDE tweaks documented in this repo.
+# Read-only verification for the SonicDE tweaks documented in this repo.
 set -uo pipefail
 
 section() { printf '\n== %s ==\n' "$*"; }

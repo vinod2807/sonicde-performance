@@ -1,7 +1,7 @@
-# Arch SonicDE Performance & Stability Notes
+# SonicDE Performance & Stability Notes
 
-Documented performance, background-service, and stability changes applied to an
-Arch Linux + SonicDE (KDE Plasma) desktop.
+Documented performance, background-service, and stability changes applied to a
+SonicDE (KDE Plasma) desktop on Linux.
 
 > **Hardware-specific.** These settings were tuned for the machine described
 > below. Do not copy them blindly to another system. Disabling compositing,
