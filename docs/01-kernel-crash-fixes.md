@@ -65,10 +65,13 @@ Expected:
 intel_idle.max_cstate=1 snd_hda_intel.power_save=0 snd_hda_intel.power_save_controller=0
 1
 0
-0
+N
 POLL
 C1
 ```
+
+`power_save_controller` is a boolean parameter. Its sysfs file prints `N`/`Y`,
+while the kernel command line uses `0`/`1`.
 
 ## Crash snapshot timer
 

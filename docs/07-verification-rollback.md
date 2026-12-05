@@ -20,7 +20,8 @@ cat /sys/module/snd_hda_intel/parameters/power_save_controller
 cat /sys/devices/system/cpu/cpu0/cpuidle/state*/name
 ```
 
-Expected: all three parameters present, `1`, `0`, `0`, and only `POLL`/`C1`.
+Expected: all three parameters present, `1`, `0`, `N` (`power_save_controller`
+is a boolean; `N` means `0`), and only `POLL`/`C1`.
 
 ### sysctl
 
