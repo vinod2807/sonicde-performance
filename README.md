@@ -37,6 +37,7 @@ Bluetooth/WWAN power saving).
 | 7 | System services | networkd, wait-online, homed, Bluetooth disabled | Faster boot; fewer daemons |
 | 8 | KDE modules | Browser-integration reminder off; ModemManager masked | Removes a nag and an unused daemon |
 | 9 | Secret Service | GNOME Keyring replaces `ksecretd` as `org.freedesktop.secrets` provider; login keyring created | ZapFast archive key saves/unlocks under autologin |
+| 10 | Fonts | Microsoft Office fonts installed per-user (private source, not in this repo); Noto Indic + color emoji packages; per-user fontconfig fallback rules | Correct rendering for Office documents, Indic scripts, and emoji |
 
 Detailed pages:
 
@@ -48,6 +49,7 @@ Detailed pages:
 - [Reference: AlmaLinux and Kubuntu tweaks](docs/06-reference-other-distros.md)
 - [Verification and rollback](docs/07-verification-rollback.md)
 - [ZapFast keyring fix under autologin](docs/08-zapfast-keyring-autologin.md)
+- [Fonts: Office, Indic, and emoji](docs/09-fonts.md)
 
 ## Current verified state
 
@@ -88,7 +90,8 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 05-system-services.md
 │   ├── 06-reference-other-distros.md
 │   ├── 07-verification-rollback.md
-│   └── 08-zapfast-keyring-autologin.md
+│   ├── 08-zapfast-keyring-autologin.md
+│   └── 09-fonts.md
 ├── files/
 │   ├── etc/default/grub.snippet
 │   ├── etc/sysctl.d/99-sonicde-performance.conf

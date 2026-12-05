@@ -82,3 +82,16 @@ getent hosts archlinux.org | head -1
 
 section "Baloo config"
 grep -E 'Indexing-Enabled|exclude filters' "$HOME/.config/baloofilerc" 2>&1 || true
+
+section "Fonts"
+if command -v fc-match >/dev/null 2>&1; then
+  printf 'office fonts installed: '
+  find "$HOME/.local/share/fonts/office-fonts" -type f 2>/dev/null | wc -l
+  printf 'Calibri:        %s\n' "$(fc-match Calibri 2>&1)"
+  printf 'Times New Roman: %s\n' "$(fc-match 'Times New Roman' 2>&1)"
+  for l in hi bn pa gu or ta te kn ml; do
+    printf 'lang=%-3s       %s\n' "$l" "$(fc-match "sans-serif:lang=$l" 2>&1)"
+  done
+  printf 'emoji U+1F600: %s\n' "$(fc-match 'sans-serif:charset=1F600' 2>&1)"
+  printf 'fontconfig user config: %s\n' "$([ -f "$HOME/.config/fontconfig/fonts.conf" ] && echo yes || echo no)"
+fi
