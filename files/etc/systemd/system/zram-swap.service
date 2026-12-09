@@ -1,0 +1,12 @@
+[Unit]
+Description=ZRAM swap device (4GiB lz4, priority 100)
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/zram-setup.sh
+ExecStop=-/usr/local/sbin/zram-teardown.sh
+
+[Install]
+WantedBy=sysinit.target

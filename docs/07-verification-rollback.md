@@ -29,7 +29,8 @@ is a boolean; `N` means `0`), and only `POLL`/`C1`.
 sysctl vm.swappiness vm.vfs_cache_pressure
 ```
 
-Expected: `10` and `50`.
+Expected: `10` and `50` on Arch; on AlmaLinux since 2026-12-09: `80`
+and `50` (zram-fronted — also check `vm.page-cluster = 0`).
 
 ### KWin
 
@@ -109,6 +110,20 @@ systemctl --failed --no-pager
 ```
 
 Expected: the wired device is `connected`; DNS resolves; zero failed units.
+
+### AlmaLinux 10 additions (doc 11)
+
+```bash
+zramctl; swapon --show                       # 4G lz4, prio 100 ahead of HDD swap
+cat /sys/block/sda/queue/scheduler           # [bfq] on HDD, mq-deadline on SSD
+findmnt -no OPTIONS /                        # rw,noatime,...
+systemctl is-enabled tmp.mount zram-swap.service earlyoom.service app-preload.timer cups.socket
+systemctl is-enabled cups.service sssd.service accounts-daemon.service
+#   -> cups.socket enabled; cups.service/sssd/accounts-daemon disabled (required)
+systemctl --user is-enabled plasma-baloorunner.service   # masked
+grep -A2 '\[Preview\]' ~/.config/kiorc     # 5 / 5 MiB limits
+ls /usr/lib64/qt6/plugins/plasma/applets/ | grep -E 'weather|vault|dwell|camera'  # empty
+```
 
 ## Backups
 
@@ -220,6 +235,30 @@ rm ~/.local/share/org.localsend.localsend_app/software_rendering
 
 This restores the default GL renderer (which aborts on launch on this
 machine). Details: [10-localsend-software-renderer.md](10-localsend-software-renderer.md).
+
+### AlmaLinux additions (doc 11)
+
+```bash
+# zram + sysctl: restore swappiness=10 (and drop page-cluster/dirty keys), then
+sudo systemctl disable --now zram-swap.service
+sudo sysctl -p /etc/sysctl.d/99-sonicde-performance.conf
+# BFQ: sudo rm /etc/udev/rules.d/60-hdd-scheduler.rules
+sudo sh -c 'echo mq-deadline > /sys/block/sda/queue/scheduler'
+# noatime/tmpfs: restore fstab from backup, then
+sudo systemctl disable tmp.mount; sudo systemctl daemon-reload
+# journal cap: sudo rm /etc/systemd/journald.conf.d/10-performance.conf
+sudo systemctl restart systemd-journald.service
+# sssd / accounts-daemon: sudo systemctl enable --now sssd.service accounts-daemon.service
+# (colord/fwupd are static D-Bus units; enable is not applicable — they activate on demand)
+# Firefox: delete the profile user.js and restart Firefox
+# Baloo runner: systemctl --user unmask plasma-baloorunner.service
+# earlyoom: sudo systemctl disable --now earlyoom.service   # config: /etc/default/earlyoom
+# Dolphin preview: remove the [Preview] keys from ~/.config/kiorc
+# App warmer: sudo systemctl disable --now app-preload.timer
+sudo rm /etc/systemd/system/app-preload.{service,timer} /usr/local/sbin/app-preload.sh
+sudo systemctl daemon-reload
+# Widget packages: follow RESTORE in files/opt/disabled-plasmoids.txt
+```
 
 ## Full config restore
 

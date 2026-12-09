@@ -9,7 +9,7 @@ AlmaLinux had the most complete desktop tuning and was the primary reference.
 
 | Area | AlmaLinux setting | Mirrored to Arch? |
 | --- | --- | --- |
-| sysctl | `vm.swappiness=10`, `vm.vfs_cache_pressure=50` | Yes |
+| sysctl | `vm.swappiness=10`, `vm.vfs_cache_pressure=50` at reference time; Alma itself moved to zram tuning (`swappiness=80`, doc 11) on 2026-12-09 | Yes (values then superseded on Alma) |
 | KWin | `[Compositing] Enabled=false` | Yes |
 | KWin effects | 25 visual effects disabled | Yes (same 25 effects) |
 | `sonic-win` | `Environment=KWIN_COMPOSE=N` drop-in | Yes |

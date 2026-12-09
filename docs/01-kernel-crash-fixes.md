@@ -102,3 +102,12 @@ and [`files/home/.config/systemd/user/`](../files/home/.config/systemd/user/).
 
 This timer is a diagnostic aid, not a performance optimization. Its cost is
 small (`Nice=10`, idle I/O scheduling, one kernel-log read per minute).
+
+## AlmaLinux note (2026-12-09)
+
+On AlmaLinux 10 the same three parameters live in the BLS entries
+(`/boot/loader/entries/*.conf`, `options` line) rather than a GRUB snippet.
+All entries (current, previous, rescue) were verified to contain them, with
+the same sysfs values (`1` / `0` / `N`, idle states `POLL C1`). The
+crash-snapshot timer from this repo was also installed and verified on Alma
+(see doc 11 §13).

@@ -1,6 +1,13 @@
 # sysctl tuning
 
-## Applied values
+> **AlmaLinux update (2026-12-09):** the values below are the Arch
+> install's. AlmaLinux now runs zram-fronted tuning instead
+> (`vm.swappiness=80`, `vm.page-cluster=0`, dirty writeback 5/10/500/100)
+> because compressed-RAM swap makes cheaper swap preferable to evicting
+> file cache on an HDD root. See [11-almalinux-hdd-tuning.md](11-almalinux-hdd-tuning.md) §1–2.
+> If zram is disabled there, revert `swappiness` to 10.
+
+## Applied values (Arch)
 
 `/etc/sysctl.d/99-sonicde-performance.conf`:
 
@@ -31,12 +38,15 @@ The file is also available at
 sysctl vm.swappiness vm.vfs_cache_pressure
 ```
 
-Expected:
+Expected (Arch):
 
 ```text
 vm.swappiness = 10
 vm.vfs_cache_pressure = 50
 ```
+
+On AlmaLinux: `vm.swappiness = 80`, `vm.vfs_cache_pressure = 50`
+(plus `vm.page-cluster = 0` and the dirty-writeback keys in doc 11).
 
 ## Rationale
 

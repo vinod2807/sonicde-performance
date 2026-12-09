@@ -1,0 +1,22 @@
+Disabled plasmoid packages (moved 2026-12-09, at user request)
+Quarantine: /opt/disabled-plasmoids-20261209/
+
+Moved:
+  /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.weather.so
+  /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.vault.so
+  /usr/share/plasma/plasmoids/org.kde.plasma.vault/
+  /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.dwellclicker.so
+  /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.cameraindicator.so
+
+RESTORE (all):
+  sudo mv /opt/disabled-plasmoids-20261209/org.kde.plasma.weather.so /usr/lib64/qt6/plugins/plasma/applets/
+  sudo mv /opt/disabled-plasmoids-20261209/org.kde.plasma.vault.so /usr/lib64/qt6/plugins/plasma/applets/
+  sudo mv /opt/disabled-plasmoids-20261209/org.kde.plasma.vault /usr/share/plasma/plasmoids/
+  sudo mv /opt/disabled-plasmoids-20261209/org.kde.plasma.dwellclicker.so /usr/lib64/qt6/plugins/plasma/applets/
+  sudo mv /opt/disabled-plasmoids-20261209/org.kde.plasma.cameraindicator.so /usr/lib64/qt6/plugins/plasma/applets/
+  systemctl --user restart sonic-sonicshell.service
+
+NOTE: package updates (dnf) may restore updated .so files into the plugin
+path; if these applets reappear after a large update, re-run the moves.
+
+Kept enabled: org.kde.plasma.brightness, org.kde.plasma.printmanager.

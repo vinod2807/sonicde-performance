@@ -11,12 +11,13 @@ SonicDE (KDE Plasma) desktop on Linux.
 
 | Item | Value |
 | --- | --- |
-| OS | Arch Linux |
-| Kernel | 7.3.6-arch1-2 (at time of writing) |
+| OS | AlmaLinux 10.3 (primary since 2026-12; docs 01–10 were written from the Arch install on this machine) |
+| Kernel | 6.12.0-264.el10_3 (AlmaLinux) |
 | Desktop | SonicDE (KDE Plasma-based), X11 |
 | CPU | Intel Core i5-650, 2 cores / 4 threads, 3.20 GHz (Clarkdale, model 37) |
 | GPU | Intel Core Processor Integrated Graphics (`i915`) |
-| RAM / swap | 7.7 GiB / 8 GiB |
+| RAM / swap | 7.7 GiB / 8 GiB HDD swap + 4 GiB zram (Alma) |
+| Root disk | WD2500JS HDD (Alma `/dev/sda6`); 238 GB SSD (`sdb`) holds Windows + old Mint, not used for Alma root |
 | Session | `XDG_SESSION_TYPE=x11`, `XDG_CURRENT_DESKTOP=SonicDE:KDE` |
 
 This platform exposes **no `cpufreq` interface** and **no ACPI thermal zones**,
@@ -29,16 +30,21 @@ Bluetooth/WWAN power saving).
 | # | Area | Change | Main benefit |
 | --- | --- | --- | --- |
 | 1 | Kernel cmdline | `intel_idle.max_cstate=1`<br>`snd_hda_intel.power_save=0`<br>`snd_hda_intel.power_save_controller=0` | Stops deep C-state / HDA power-saving hangs |
-| 2 | sysctl | `vm.swappiness=10`<br>`vm.vfs_cache_pressure=50` | Keeps desktop data cached; avoids early swap |
+| 2 | sysctl | `vm.swappiness=10`<br>`vm.vfs_cache_pressure=50` (Arch); Alma superseded by zram tuning in doc 11 (`swappiness=80`, `page-cluster=0`, gentler dirty writeback) | Keeps desktop data cached; avoids early swap |
 | 3 | KWin | Compositing off, 25 visual effects off, `KWIN_COMPOSE=N` | Lower GPU/CPU work and fewer animations |
 | 4 | Qt/KDE env | Accessibility bus and debug logging off | Less D-Bus chatter and log I/O |
-| 5 | Baloo | Indexing off, user service masked, excludes added | No background file indexer |
+| 5 | Baloo | Indexing off, user service masked, excludes added; `plasma-baloorunner` masked on Alma | No background file indexer |
 | 6 | User units | Geoclue demo agent and OBEX masked | Removes unused session services |
 | 7 | System services | networkd, wait-online, homed, Bluetooth disabled | Faster boot; fewer daemons |
 | 8 | KDE modules | Browser-integration reminder off; ModemManager masked | Removes a nag and an unused daemon |
 | 9 | Secret Service | GNOME Keyring replaces `ksecretd` as `org.freedesktop.secrets` provider; login keyring created | ZapFast archive key saves/unlocks under autologin |
 | 10 | Fonts | Microsoft Office fonts installed per-user (private source, not in this repo); Noto Indic + color emoji packages; per-user fontconfig fallback rules | Correct rendering for Office documents, Indic scripts, and emoji |
 | 11 | LocalSend | Software renderer enabled via the app's render-check fallback (`software_rendering` marker) | Fixes launch abort (libepoxy/GL context) on this GPU/session |
+| 12 | Alma HDD tuning | zram (4G lz4), BFQ HDD scheduler, `noatime`, tmpfs `/tmp`+`~/.cache`, journal cap, dirty-writeback tuning | Faster, smoother HDD desktop without moving to the SSD |
+| 13 | Alma services | `sssd` disabled; `accounts-daemon`/`colord`/`fwupd` boot-trimmed; `cups.socket` enabled + `cups.service` disabled (required) | Less boot/runtime clutter, printing unchanged |
+| 14 | earlyoom | Fedora-default thresholds, Sonic session processes avoided | Clean victim choice instead of whole-desktop stalls |
+| 15 | App preload warmer | Custom idle warmer (stock `preload` package unavailable on EL10) | Warm app libraries in idle time |
+| 16 | Panel widget packages | weather/vault/dwell-clicker/camera-indicator disabled system-wide (quarantined) | Tray fork re-adds them from config; packages removed instead |
 
 Detailed pages:
 
@@ -52,27 +58,39 @@ Detailed pages:
 - [ZapFast keyring fix under autologin](docs/08-zapfast-keyring-autologin.md)
 - [Fonts: Office, Indic, and emoji](docs/09-fonts.md)
 - [LocalSend crash fix: software renderer fallback](docs/10-localsend-software-renderer.md)
+- [AlmaLinux HDD tuning](docs/11-almalinux-hdd-tuning.md)
 
 ## Current verified state
 
 ```text
-vm.swappiness = 10
+vm.swappiness = 80        # Alma (zram-fronted, doc 11); Arch doc 02 = 10
 vm.vfs_cache_pressure = 50
+vm.page-cluster = 0, vm.dirty_background_ratio = 5,
+vm.dirty_ratio = 10, vm.dirty_expire_centisecs = 500,
+vm.dirty_writeback_centisecs = 100   # Alma only
 
 KWin compositing: active=false, type=none
 kde-baloo.service: masked, inactive
+plasma-baloorunner.service (Alma): masked, inactive
 
-systemd-networkd.service:              disabled, inactive
-systemd-networkd.socket:               disabled, inactive
-systemd-networkd-wait-online.service:  disabled, inactive
+systemd-networkd.service:              disabled, inactive   (Arch)
+systemd-networkd.socket:               disabled, inactive   (Arch)
+systemd-networkd-wait-online.service:  disabled, inactive   (Arch)
 NetworkManager-wait-online.service:    disabled, inactive
-systemd-homed.service:                 disabled, inactive
-systemd-homed-activate.service:        disabled, inactive
+systemd-homed.service:                 disabled, inactive   (Arch)
+systemd-homed-activate.service:        disabled, inactive   (Arch)
 bluetooth.service:                     disabled, inactive
-ModemManager.service:                  masked,   inactive
+ModemManager.service:                  masked,   inactive   (Arch)
 
-NetworkManager, systemd-resolved, cups, ecbd, avahi-daemon,
-sshd, and soniclogin remain enabled and active.
+NetworkManager and soniclogin remain enabled and active on both distros.
+
+AlmaLinux divergences (EL10): systemd-networkd*, systemd-homed*,
+ModemManager and systemd-resolved units are not shipped (NetworkManager
+provides networking/DNS); sshd, ecbd and avahi-daemon are disabled;
+sssd.service and accounts-daemon.service are disabled; colord/fwupd are
+inactive static (D-Bus-activated) units; cups.socket is enabled with
+cups.service disabled (socket-activated — required state, doc 11 §6);
+zram-swap, earlyoom and app-preload.timer are enabled/active.
 ```
 
 `systemctl --failed` reports **0 loaded units**.
@@ -94,11 +112,14 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 07-verification-rollback.md
 │   ├── 08-zapfast-keyring-autologin.md
 │   ├── 09-fonts.md
-│   └── 10-localsend-software-renderer.md
+│   ├── 10-localsend-software-renderer.md
+│   └── 11-almalinux-hdd-tuning.md
 ├── files/
-│   ├── etc/default/grub.snippet
-│   ├── etc/sysctl.d/99-sonicde-performance.conf
-│   └── home/.config/...
+│   ├── etc/ (grub snippet, sysctl, systemd units incl. zram/earlyoom/tmp.mount
+│   │         override, udev BFQ rule, journald cap, fstab snippet)
+│   ├── home/.config/, home/.local/bin/, home/.mozilla/ (snippets)
+│   ├── opt/disabled-plasmoids.txt (quarantine manifest, doc 11 §12)
+│   └── usr/local/sbin/ (zram + app-preload scripts)
 └── scripts/verify.sh
 ```
 
@@ -124,15 +145,32 @@ Run `scripts/verify.sh` to print the same checks on the live system.
   window). See
   [docs/10-localsend-software-renderer.md](docs/10-localsend-software-renderer.md).
 
+- **`/tmp` and `~/.cache` are tmpfs on Alma.** Both are cleared at reboot;
+  cache contents do not persist across boots (by design for a cache).
+- **zram before HDD swap (Alma).** Idle anonymous pages compress into RAM
+  first (lz4, chosen for this old CPU); the HDD swap remains as overflow.
+- **earlyoom may kill a Firefox content process** under genuine memory
+  pressure (by design — preferable to a whole-desktop stall). Sonic session
+  processes are on its avoid list.
+- **Widget plasmoid packages disabled system-wide (Alma).** weather, vault,
+  dwell-clicker and camera-indicator were removed from
+  `/usr/lib64/qt6/plugins/plasma/applets/` to quarantine because the tray
+  fork re-adds them from config on every start. A `dnf` update to the owning
+  packages may restore them; see doc 11 §12.
+
 ## What was intentionally not changed
 
 - `thermald` and `power-profiles-daemon`: no thermal zones / no `cpufreq`
   interface on this board.
 - CPU governor: no governor is exposed; the CPU runs at a fixed 3.20 GHz.
-- zram, earlyoom, preload, ananicy, tuned: not present and not needed for this
-  use case.
+- ananicy, tuned: not present. (zram and earlyoom were added on AlmaLinux
+  in Dec 2026, and `preload` was replaced by a custom idle warmer — see
+  doc 11; the stock `preload` package is unavailable on EL10.)
 - Printing/scanner discovery: `cups`, `ecbd`, and `avahi-daemon` were kept
-  because printers are configured.
+  on Arch because printers are configured. On Alma, `cups.socket` is enabled
+  with `cups.service` disabled (required socket-activated state) and
+  `ecbd`/`avahi-daemon` are disabled at the owner's instruction; CUPS
+  printing works regardless.
 - Networking and DNS: `NetworkManager` and `systemd-resolved` were kept; DNS
   and connectivity were verified after `systemd-networkd` was disabled.
 
@@ -140,7 +178,9 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 
 Userspace boot was about **21.3 s** before these changes (`systemd-analyze`
 blame), but no controlled before/after boot benchmark was recorded. Treat
-boot-time improvements as expected, not measured.
+boot-time improvements as expected, not measured. On AlmaLinux (HDD root)
+the pre-tuning measurement was 55.0 s total (33.8 s initrd, 17.5 s
+userspace); no post-tuning reboot benchmark has been recorded yet.
 
 ## Related stability work
 
@@ -149,11 +189,15 @@ these performance notes were written; they are included for completeness.
 
 - Kernel crash flags: see
   [docs/01-kernel-crash-fixes.md](docs/01-kernel-crash-fixes.md)
-- Crash snapshot timer: `~/.local/bin/crash-debug-snapshot`,
+- Crash snapshot timer (also installed and verified on AlmaLinux,
+  2026-12-09): `~/.local/bin/crash-debug-snapshot`,
   `~/.config/systemd/user/crash-debug-snapshot.{service,timer}`; logs under
   `~/.var/log/crash-debug-*`. Runs once per minute with `Nice=10` and idle I/O.
 - `ensudo` / `dissudo` shell aliases and the passwordless sudo drop-in are
-  convenience helpers, not performance changes.
+  convenience helpers, not performance changes. On Alma the drop-in is
+  `/etc/sudoers.d/passwordless-sudo` (present); the aliases themselves
+  have not been ported yet — their definitions are in the Arch
+  `~/.bashrc` and a port must adapt the drop-in filename.
 
 ## Applying these changes
 
@@ -169,6 +213,7 @@ mkdir -p "$BK"
 cp -a ~/.config/{kwinrc,baloofilerc,kdeglobals,kded5rc} "$BK"/ 2>/dev/null || true
 cp -a ~/.config/environment.d "$BK"/ 2>/dev/null || true
 cp -a ~/.config/systemd/user "$BK"/ 2>/dev/null || true
+sudo cp -a /etc/sysctl.d/99-sonicde-performance.conf /etc/fstab "$BK"/ 2>/dev/null || true
 sysctl vm.swappiness vm.vfs_cache_pressure > "$BK/sysctl-before.txt"
 ```
 

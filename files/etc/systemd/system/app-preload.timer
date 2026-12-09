@@ -1,0 +1,12 @@
+[Unit]
+Description=Periodically warm app libraries into page cache when idle
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+RandomizedDelaySec=2min
+AccuracySec=1min
+Unit=app-preload.service
+
+[Install]
+WantedBy=timers.target

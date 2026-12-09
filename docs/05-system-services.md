@@ -102,3 +102,22 @@ disabled: `nmcli` showed the wired connection, and both `getent hosts` and
 `/etc/resolv.conf` is managed by NetworkManager and points at the local router.
 `systemd-resolved` runs with `resolv.conf mode: foreign`, which is expected in
 this setup. No changes were made to `nsswitch.conf`.
+
+## AlmaLinux 10 divergences (2026-12-09)
+
+- `systemd-networkd*`, `systemd-homed*`, `ModemManager.service` and
+  `systemd-resolved.service` units are **not shipped** on EL10; the
+  end state is equivalent (NetworkManager provides networking and DNS).
+- **CUPS (required state): `cups.socket` enabled, `cups.service` disabled.**
+  The service is preset-disabled and socket-activated on Alma; do not
+  “fix” this by enabling the service or disabling the socket.
+- `sshd.service` is disabled on Alma and was left as-is (security decision
+  for the owner; doc 05's “kept” row applies to the Arch install).
+- `ecbd.service` / `avahi-daemon.service` are disabled on Alma (briefly
+  enabled during the audit, reverted at the owner's instruction; CUPS
+  printing works without them).
+- Boot trims added 2026-12-09 (doc 11 §6): `sssd.service` and
+  `accounts-daemon.service` disabled; `colord`/`fwupd` stopped (static,
+  D-Bus-activatable units — no boot start). `accounts-daemon` is not
+  required: PAM + logind authenticate, and `soniclogin` does not reference
+  `org.freedesktop.Accounts`.

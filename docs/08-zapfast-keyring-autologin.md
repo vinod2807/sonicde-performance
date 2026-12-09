@@ -225,3 +225,16 @@ the WhatsApp device).
 ~/.config/kwalletrc                                  (Default Wallet, First Use=false)
 ~/.local/share/keyrings/{default,login.keyring,user.keystore}
 ```
+
+## AlmaLinux note (2026-12-09): not applied, not needed there
+
+On the AlmaLinux install ZapFast works with the stock KDE provider:
+`org.freedesktop.secrets` is owned by `ksecretd`, gnome-keyring is not
+installed, `~/.config/kwalletrc` has no `Default Wallet` override, and
+`~/.local/state/zapfast/zapfast.log` contains zero “could not unlock the
+message archive” errors. The PAM stacks there include optional
+`pam_kwallet`/`pam_gnome_keyring` lines, but the session that runs ZapFast
+successfully does not hit the Arch autologin failure mode. Treat the fix
+above as specific to the Arch `soniclogin-autologin` + `pam_permit`
+combination; do not port the provider switch to Alma without a reproduced
+failure.

@@ -167,3 +167,16 @@ Expected: `false`.
 Note: `device_automounter` was already disabled in the reference setup. It is
 kept in the snippet for completeness; it was not newly introduced on this
 machine.
+
+## AlmaLinux notes (2026-12-09)
+
+- The exclude filters above were added to Alma's `baloofilerc` during the
+  audit (they were missing; indexing was already off and `kde-baloo` masked).
+- `plasma-baloorunner.service` is now also **masked** on Alma: indexing was
+  off, but the runner daemon still ran (~53 MB RSS) serving the dead backend.
+- `browserintegrationreminder` `autoload=false` was added to both `kded6rc`
+  and `kded5rc` on Alma.
+- `qdbus6` is **not installed** on Alma; verify KWin via busctl instead:
+  `busctl --user get-property org.kde.KWin /Compositor org.kde.kwin.Compositing active`
+  → `b false`, and `... compositingType` → `s "none"`. `scripts/verify.sh`
+  handles both.

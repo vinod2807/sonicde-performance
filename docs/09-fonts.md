@@ -111,3 +111,16 @@ into `~/.local/share/fonts/office-fonts/`.
   if Chinese/Japanese/Korean text needs proper shaping.
 - `noto-fonts-emoji-3d`: an alternative emoji build; the standard
   `noto-fonts-emoji` already installed is used instead.
+
+## AlmaLinux note (2026-12-09)
+
+Applied on Alma during the audit: the `fonts.conf` above was installed to
+`~/.config/fontconfig/fonts.conf` (emoji previously fell back to DejaVu
+Sans; now resolves to Noto Color Emoji) and
+`google-noto-sans-malayalam-fonts` was installed via dnf (Malayalam now
+resolves to Noto Sans Malayalam). Alma package equivalents:
+`google-noto-fonts-common`, `google-noto-color-emoji-fonts`,
+`google-noto-sans-*-fonts`. The Office fonts live **system-wide** at
+`/usr/share/fonts/office-fonts/` on Alma (not the per-user path above);
+`fc-match Calibri` / `Times New Roman` resolve from there. `scripts/verify.sh`
+counts both locations.

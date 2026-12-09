@@ -1,0 +1,3 @@
+# HDD (rotational media) only: BFQ gives interactive desktop processes
+# lower-latency I/O than mq-deadline on a spinning disk. SSDs unaffected.
+SUBSYSTEM=="block", ACTION=="add|change", KERNEL=="sd*", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"

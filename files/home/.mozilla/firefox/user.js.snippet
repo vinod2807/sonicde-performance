@@ -1,0 +1,9 @@
+// Copy as user.js into the active Firefox profile directory
+// (~/.mozilla/firefox/<profile>.default-release/user.js), then restart
+// Firefox. Added 2026-12-09 on the AlmaLinux install (rollout item 8 in
+// docs/11): this 2-core/4-thread, 8 GiB machine otherwise spawns 10+
+// Firefox content processes and writes session state to HDD every 15 s.
+// Rollback: delete user.js and restart Firefox.
+user_pref("dom.ipc.processCount", 3);
+user_pref("browser.sessionstore.interval", 60000);
+user_pref("browser.tabs.unloadOnLowMemory", true);

@@ -1,0 +1,12 @@
+# AlmaLinux 10 on this machine: root on HDD (WD2500JS, /dev/sda6).
+# 2026-12-09: noatime on / (fewer metadata writes on spinning disk).
+UUID=<root-uuid> / ext4 defaults,noatime 1 1
+
+# User cache on tmpfs (1 GiB cap, cleared at reboot). The context=
+# option gives the mount the normal home-directory SELinux label.
+tmpfs /home/vinod/.cache tmpfs defaults,size=1G,mode=0700,uid=1000,gid=1000,nosuid,nodev,context=system_u:object_r:user_home_t:s0 0 0
+
+# /tmp is handled by systemd's tmp.mount unit instead of fstab;
+# see files/etc/systemd/system/tmp.mount.d/override.conf (2G cap).
+# Do NOT live-mount either tmpfs over existing /tmp or ~/.cache:
+# takes effect at next boot only.

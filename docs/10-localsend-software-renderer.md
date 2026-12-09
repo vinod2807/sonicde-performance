@@ -129,3 +129,11 @@ rm ~/.local/share/org.localsend.localsend_app/software_rendering
 ```
 
 On this machine that brings back the launch abort described above.
+
+## AlmaLinux note (2026-12-09)
+
+LocalSend is also present and fixed on the AlmaLinux install: installed as
+the `localsend_app` 1.19.0 rpm (Fedora package), and
+`~/.local/share/org.localsend.localsend_app/software_rendering` exists.
+No LocalSend coredump was present in the Alma check. Same fallback, same
+tradeoff; `scripts/verify.sh` detects it without `pacman`.
