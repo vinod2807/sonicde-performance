@@ -154,3 +154,12 @@ for p in weather vault dwellclicker cameraindicator; do
 done
 printf 'brightness plugin:  %s\n' "$([ -e /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.brightness.so ] && echo present || echo MISSING)"
 printf 'printmanager plugin: %s\n' "$([ -e /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.printmanager.so ] && echo present || echo MISSING)"
+
+section "VLC volume (doc 12, Ubuntu install)"
+# Expected where applied: qt-max-volume=300 and gain=3.000000.
+# Kasts is intentionally stock: no LD_PRELOAD gain shim must be present.
+grep -E '^qt-max-volume=|^gain=' "$HOME/.config/vlc/vlcrc" 2>&1 || true
+printf 'kasts gain shim present: %s (expected no)\n' \
+  "$([ -e "$HOME/.local/lib/vlc_gain_shim.so" ] && echo yes || echo no)"
+printf 'kasts wrapper present:   %s (expected no)\n' \
+  "$([ -e "$HOME/.local/bin/kasts-vlc300" ] && echo yes || echo no)"

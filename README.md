@@ -45,6 +45,7 @@ Bluetooth/WWAN power saving).
 | 14 | earlyoom | Fedora-default thresholds, Sonic session processes avoided | Clean victim choice instead of whole-desktop stalls |
 | 15 | App preload warmer | Custom idle warmer (stock `preload` package unavailable on EL10) | Warm app libraries in idle time |
 | 16 | Panel widget packages | weather/vault/dwell-clicker/camera-indicator disabled system-wide (quarantined) | Tray fork re-adds them from config; packages removed instead |
+| 17 | VLC audio (Ubuntu) | `qt-max-volume=300` and `gain=3.000000` in `~/.config/vlc/vlcrc` | Standalone VLC slider to 300% with fixed 3× gain (Kasts unaffected, doc 12) |
 
 Detailed pages:
 
@@ -59,6 +60,7 @@ Detailed pages:
 - [Fonts: Office, Indic, and emoji](docs/09-fonts.md)
 - [LocalSend crash fix: software renderer fallback](docs/10-localsend-software-renderer.md)
 - [AlmaLinux HDD tuning](docs/11-almalinux-hdd-tuning.md)
+- [VLC volume boost to 300%](docs/12-vlc-volume-300.md)
 
 ## Current verified state
 
@@ -91,6 +93,10 @@ sssd.service and accounts-daemon.service are disabled; colord/fwupd are
 inactive static (D-Bus-activated) units; cups.socket is enabled with
 cups.service disabled (socket-activated — required state, doc 11 §6);
 zram-swap, earlyoom and app-preload.timer are enabled/active.
+
+VLC (Ubuntu install only, doc 12): qt-max-volume=300, gain=3.000000
+in ~/.config/vlc/vlcrc; Kasts left stock (its 100% QML slider cap is
+unaffected by vlcrc — see doc 12).
 ```
 
 `systemctl --failed` reports **0 loaded units**.
@@ -113,11 +119,13 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 08-zapfast-keyring-autologin.md
 │   ├── 09-fonts.md
 │   ├── 10-localsend-software-renderer.md
-│   └── 11-almalinux-hdd-tuning.md
+│   ├── 11-almalinux-hdd-tuning.md
+│   └── 12-vlc-volume-300.md
 ├── files/
 │   ├── etc/ (grub snippet, sysctl, systemd units incl. zram/earlyoom/tmp.mount
 │   │         override, udev BFQ rule, journald cap, fstab snippet)
-│   ├── home/.config/, home/.local/bin/, home/.mozilla/ (snippets)
+│   ├── home/.config/ (incl. vlc/vlcrc.snippet, doc 12), home/.local/bin/,
+│   │   home/.mozilla/ (snippets)
 │   ├── opt/disabled-plasmoids.txt (quarantine manifest, doc 11 §12)
 │   └── usr/local/sbin/ (zram + app-preload scripts)
 └── scripts/verify.sh
@@ -144,6 +152,11 @@ Run `scripts/verify.sh` to print the same checks on the live system.
   GPU/session, so the app's fallback is left enabled (higher CPU for its
   window). See
   [docs/10-localsend-software-renderer.md](docs/10-localsend-software-renderer.md).
+- **VLC volume is boosted (Ubuntu).** `gain=3.0` applies on top of the
+  slider (300% slider × 3 ≈ 900% potential), so loud sources clip at high
+  slider positions; use a lower slider position for loud material. Kasts
+  is unaffected and remains capped at 100% by its own QML slider. See
+  [docs/12-vlc-volume-300.md](docs/12-vlc-volume-300.md).
 
 - **`/tmp` and `~/.cache` are tmpfs on Alma.** Both are cleared at reboot;
   cache contents do not persist across boots (by design for a cache).
