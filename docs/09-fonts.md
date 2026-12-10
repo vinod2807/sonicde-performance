@@ -74,9 +74,12 @@ for emoji. `~/.config/fontconfig/fonts.conf` fixes the selection order:
 
 - Per language (`hi`, `mr`, `ne`, `sa`, `bn`, `as`, `pa`, `gu`, `or`, `ta`,
   `te`, `kn`, `ml`, `si`): prepend the matching `Noto Sans <script>` family.
-- For generic `sans-serif`/`serif`: prepend `Noto Color Emoji`. Fontconfig
-  still falls back to the normal font for characters the emoji font does not
-  cover, so Latin text is unaffected.
+- For generic `sans-serif`/`serif`: **append** (weak binding)
+  `Noto Color Emoji` — never prepend. The emoji font claims coverage
+  for space, `#`, `*` and digits `0-9` with full-em advances, so
+  prepending it makes generic-sans sites (e.g. google.com) render
+  widely spaced (bug seen 2026-12-09/10). Emoji runs
+  (`lang=und-zsye`) still resolve to the color emoji font.
 
 The file is in
 [`files/home/.config/fontconfig/fonts.conf`](../files/home/.config/fontconfig/fonts.conf).
@@ -92,15 +95,18 @@ for l in hi bn pa gu or ta te kn ml si; do
   printf '%-4s -> %s\n' "$l" "$(fc-match "sans-serif:lang=$l")"
 done
 
-fc-match 'sans-serif:charset=1F600'   # U+1F600 -> Noto Color Emoji
-fc-match 'sans-serif:charset=41'      # U+0041  -> normal sans (Noto Sans)
+fc-match 'sans-serif'                                  # -> normal sans (Noto Sans), NOT emoji
+fc-match 'sans-serif:charset=30'                       # digit 0 -> normal sans, NOT emoji
+fc-match 'sans-serif:charset=41'                       # U+0041  -> normal sans (Noto Sans)
+fc-match 'sans-serif:lang=und-zsye:charset=1F600'      # emoji run -> Noto Color Emoji
 
 fc-match Calibri
 find ~/.local/share/fonts/office-fonts -type f | wc -l   # 247
 ```
 
 Expected: every Indic language resolves to its `Noto Sans <script>` family,
-emoji codepoints resolve to `Noto Color Emoji`, and office families resolve
+plain `sans-serif`/digits resolve to the normal sans font (not the emoji
+font), emoji runs resolve to `Noto Color Emoji`, and office families resolve
 into `~/.local/share/fonts/office-fonts/`.
 
 `scripts/verify.sh` includes a Fonts section with the same checks.

@@ -103,7 +103,9 @@ if command -v fc-match >/dev/null 2>&1; then
   for l in hi bn pa gu or ta te kn ml; do
     printf 'lang=%-3s       %s\n' "$l" "$(fc-match "sans-serif:lang=$l" 2>&1)"
   done
-  printf 'emoji U+1F600: %s\n' "$(fc-match 'sans-serif:charset=1F600' 2>&1)"
+  printf 'sans-serif (plain): %s\n' "$(fc-match 'sans-serif' 2>&1)"
+  printf 'digit U+0030: %s\n' "$(fc-match 'sans-serif:charset=30' 2>&1)"
+  printf 'emoji U+1F600: %s\n' "$(fc-match 'sans-serif:lang=und-zsye:charset=1F600' 2>&1)"
   printf 'fontconfig user config: %s\n' "$([ -f "$HOME/.config/fontconfig/fonts.conf" ] && echo yes || echo no)"
 fi
 
