@@ -6,6 +6,12 @@
 > because compressed-RAM swap makes cheaper swap preferable to evicting
 > file cache on an HDD root. See [11-almalinux-hdd-tuning.md](11-almalinux-hdd-tuning.md) §1–2.
 > If zram is disabled there, revert `swappiness` to 10.
+>
+> **Ubuntu 24.04 update (2026-12-30):** the Ubuntu 24.04 (noble) install on this
+> same PC was updated to the same zram/HDD-friendly VM tuning (while keeping
+> `vm.swappiness=10` because this install uses a lower-swappiness policy with
+> zram+disk swap). See [13-ubuntu2404-anti-freeze.md](13-ubuntu2404-anti-freeze.md)
+> and `files/etc/sysctl.d/99-sonicde-performance.ubuntu2404.conf`.
 
 ## Applied values (Arch)
 

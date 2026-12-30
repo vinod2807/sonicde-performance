@@ -1,0 +1,2 @@
+# Ubuntu 24.04 conservative policy for an old 8GB desktop.
+EARLYOOM_ARGS="-r 60 -m 5 -s 5 --avoid '(^|/)(init|systemd|sshd|Xorg|Xwayland|kwin_wayland|kwin_x11|sddm|dbus-daemon|cupsd)$' --prefer '(^|/)(Web Content|Isolated Web Co|chrome|chromium|firefox-esr|firefox|node|python3|cc1plus|cc1|ld|java|soffice.bin)$'"

@@ -46,6 +46,7 @@ Bluetooth/WWAN power saving).
 | 15 | App preload warmer | Custom idle warmer (stock `preload` package unavailable on EL10) | Warm app libraries in idle time |
 | 16 | Panel widget packages | weather/vault/dwell-clicker/camera-indicator disabled system-wide (quarantined) | Tray fork re-adds them from config; packages removed instead |
 | 17 | VLC audio (Ubuntu) | `qt-max-volume=300` and `gain=3.000000` in `~/.config/vlc/vlcrc` | Standalone VLC slider to 300% with fixed 3× gain (Kasts unaffected, doc 12) |
+| 18 | Ubuntu 24.04 anti-freeze (2026-12-30) | `earlyoom`, user-slice + CUPS memory/IO limits, SysRq 244, sysctl dirty/page-cluster tuning, root `noatime`, `ananicy-cpp` | Prevents RAM/swap-thrash freezes on old 8GB HDD PC; keeps UI responsive during heavy PDF printing |
 
 Detailed pages:
 
@@ -61,6 +62,7 @@ Detailed pages:
 - [LocalSend crash fix: software renderer fallback](docs/10-localsend-software-renderer.md)
 - [AlmaLinux HDD tuning](docs/11-almalinux-hdd-tuning.md)
 - [VLC volume boost to 300%](docs/12-vlc-volume-300.md)
+- [Ubuntu 24.04 anti-freeze / performance hardening](docs/13-ubuntu2404-anti-freeze.md)
 
 ## Current verified state
 
@@ -120,7 +122,8 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 09-fonts.md
 │   ├── 10-localsend-software-renderer.md
 │   ├── 11-almalinux-hdd-tuning.md
-│   └── 12-vlc-volume-300.md
+│   ├── 12-vlc-volume-300.md
+│   └── 13-ubuntu2404-anti-freeze.md
 ├── files/
 │   ├── etc/ (grub snippet, sysctl, systemd units incl. zram/earlyoom/tmp.mount
 │   │         override, udev BFQ rule, journald cap, fstab snippet)
