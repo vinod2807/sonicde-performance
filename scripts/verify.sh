@@ -165,3 +165,12 @@ printf 'kasts gain shim present: %s (expected no)\n' \
   "$([ -e "$HOME/.local/lib/vlc_gain_shim.so" ] && echo yes || echo no)"
 printf 'kasts wrapper present:   %s (expected no)\n' \
   "$([ -e "$HOME/.local/bin/kasts-vlc300" ] && echo yes || echo no)"
+
+section "Kubuntu Xorg no-glamor (doc 14, /dev/sda3 install)"
+xorg_no_glamor=/etc/X11/xorg.conf.d/20-modesetting-no-glamor.conf
+if [ -e "$xorg_no_glamor" ]; then
+  stat -c '%U:%G %a %n' "$xorg_no_glamor" 2>&1 || true
+  cat "$xorg_no_glamor"
+else
+  printf '%s: not present (expected only on Kubuntu /dev/sda3)\n' "$xorg_no_glamor"
+fi

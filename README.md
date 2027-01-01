@@ -47,6 +47,7 @@ Bluetooth/WWAN power saving).
 | 16 | Panel widget packages | weather/vault/dwell-clicker/camera-indicator disabled system-wide (quarantined) | Tray fork re-adds them from config; packages removed instead |
 | 17 | VLC audio (Ubuntu) | `qt-max-volume=300` and `gain=3.000000` in `~/.config/vlc/vlcrc` | Standalone VLC slider to 300% with fixed 3× gain (Kasts unaffected, doc 12) |
 | 18 | Ubuntu 24.04 anti-freeze (2026-12-30) | `earlyoom`, user-slice + CUPS memory/IO limits, SysRq 244, sysctl dirty/page-cluster tuning, root `noatime`, `ananicy-cpp` | Prevents RAM/swap-thrash freezes on old 8GB HDD PC; keeps UI responsive during heavy PDF printing |
+| 19 | Kubuntu Xorg (ILK) | `modesetting` driver with `AccelMethod "none"` in `/etc/X11/xorg.conf.d/20-modesetting-no-glamor.conf` | Avoids Xorg hang during glamor init; no 3D acceleration, stable on ILK hardware (doc 14) |
 
 Detailed pages:
 
@@ -63,6 +64,7 @@ Detailed pages:
 - [AlmaLinux HDD tuning](docs/11-almalinux-hdd-tuning.md)
 - [VLC volume boost to 300%](docs/12-vlc-volume-300.md)
 - [Ubuntu 24.04 anti-freeze / performance hardening](docs/13-ubuntu2404-anti-freeze.md)
+- [Kubuntu Xorg: disable glamor on Intel ILK](docs/14-kubuntu-xorg-no-glamor.md)
 
 ## Current verified state
 
@@ -99,6 +101,10 @@ zram-swap, earlyoom and app-preload.timer are enabled/active.
 VLC (Ubuntu install only, doc 12): qt-max-volume=300, gain=3.000000
 in ~/.config/vlc/vlcrc; Kasts left stock (its 100% QML slider cap is
 unaffected by vlcrc — see doc 12).
+
+Kubuntu 24.04 (/dev/sda3, doc 14): Xorg modesetting glamor disabled via
+/etc/X11/xorg.conf.d/20-modesetting-no-glamor.conf (root:root, 644);
+effective on next boot.
 ```
 
 `systemctl --failed` reports **0 loaded units**.
@@ -123,10 +129,12 @@ Run `scripts/verify.sh` to print the same checks on the live system.
 │   ├── 10-localsend-software-renderer.md
 │   ├── 11-almalinux-hdd-tuning.md
 │   ├── 12-vlc-volume-300.md
-│   └── 13-ubuntu2404-anti-freeze.md
+│   ├── 13-ubuntu2404-anti-freeze.md
+│   └── 14-kubuntu-xorg-no-glamor.md
 ├── files/
 │   ├── etc/ (grub snippet, sysctl, systemd units incl. zram/earlyoom/tmp.mount
-│   │         override, udev BFQ rule, journald cap, fstab snippet)
+│   │         override, udev BFQ rule, journald cap, fstab snippet,
+│   │         X11/xorg.conf.d no-glamor conf for Kubuntu, doc 14)
 │   ├── home/.config/ (incl. vlc/vlcrc.snippet, doc 12), home/.local/bin/,
 │   │   home/.mozilla/ (snippets)
 │   ├── opt/disabled-plasmoids.txt (quarantine manifest, doc 11 §12)
@@ -160,6 +168,11 @@ Run `scripts/verify.sh` to print the same checks on the live system.
   slider positions; use a lower slider position for loud material. Kasts
   is unaffected and remains capped at 100% by its own QML slider. See
   [docs/12-vlc-volume-300.md](docs/12-vlc-volume-300.md).
+- **No 3D acceleration on the Kubuntu 24.04 install.** Xorg's `modesetting`
+  driver runs with glamor disabled (`AccelMethod "none"`) to avoid an init
+  hang on Intel ILK graphics, so 2D rendering is unaccelerated and OpenGL/3D
+  apps use software rendering (or fail to start). See
+  [docs/14-kubuntu-xorg-no-glamor.md](docs/14-kubuntu-xorg-no-glamor.md).
 
 - **`/tmp` and `~/.cache` are tmpfs on Alma.** Both are cleared at reboot;
   cache contents do not persist across boots (by design for a cache).
