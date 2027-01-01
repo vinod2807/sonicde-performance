@@ -187,6 +187,39 @@ prevent kernel/driver hard lockups.
 - Practical advice: print huge PDFs in **smaller page ranges/batches**; keep
   other heavy apps closed; keep jobs serialized (one at a time).
 
+## Also applied to other installs on this PC (2026-12-30)
+
+### Ubuntu 26.04.1 LTS (`/dev/sda2`, resolute)
+Already present: fuller `99-sonicde-performance.conf` VM tuning and root
+`noatime`; `zram-config`.
+
+Applied:
+- `/etc/sysctl.d/99-hardfreeze-recovery.conf` (`kernel.sysrq = 244`)
+- `/etc/systemd/system/user-.slice.d/50-limits.conf` (`MemoryMax=70%`, `MemorySwapMax=40%`)
+- `/etc/systemd/system/cups.service.d/50-limits.conf` (`MemoryHigh=4G`, `MemoryMax=6G`, `MemorySwapMax=2G`, `Nice=10`, best-effort IO priority 6)
+- `earlyoom` 1.9.0-1 installed/enabled with the same conservative `/etc/default/earlyoom` policy
+- `ananicy-cpp` binary/service copied from the 24.04 build + CachyOS `/etc/ananicy.d` rules; `ananicy-cpp.service` enabled (binary verified in chroot)
+
+### AlmaLinux 10.3 (`/dev/sda6`)
+Already present: `earlyoom` installed/enabled (Fedora-style config, left as-is),
+VM tuning (`swappiness=80`, `page-cluster=0`, dirty tuning), root `noatime`,
+`zram-swap` enabled.
+
+Applied:
+- `/etc/sysctl.d/99-hardfreeze-recovery.conf` (`kernel.sysrq = 244`, overrides Alma default `16`)
+- `/etc/systemd/system/user-.slice.d/50-limits.conf` (`MemoryMax=70%`, `MemorySwapMax=40%`)
+- `/etc/systemd/system/cups.service.d/50-limits.conf` (`MemoryHigh=4G`, `MemoryMax=6G`, `MemorySwapMax=2G`, `Nice=10`, best-effort IO priority 6)
+- `ananicy-cpp` binary/service copied + CachyOS `/etc/ananicy.d` rules; `ananicy-cpp.service` enabled
+
+### Slackware 15.0 (`/dev/sdb4`, sysvinit, no systemd)
+Applied (sysvinit-compatible equivalents):
+- `/etc/sysctl.d/99-sonicde-performance.conf` (same VM tuning) and `/etc/sysctl.d/99-hardfreeze-recovery.conf` (`kernel.sysrq = 244`)
+- root fstab `defaults,noatime` (backup `fstab.bak`)
+- CUPS niced in `/etc/rc.d/rc.cups` (`nice -n 10 ionice -c2 -n6 /usr/sbin/cupsd`)
+
+Not applicable on Slackware: systemd slice/cups drop-ins, systemd unit enablement;
+`earlyoom`/`ananicy-cpp` not installed (would need manual build + rc scripts).
+
 ## Verification
 
 ```bash
